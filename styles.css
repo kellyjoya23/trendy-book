@@ -123,3 +123,6 @@ input[type=date]:focus,input[type=tel]:focus{border-color:var(--terra);backgroun
 .req{color:#C2413B;font-weight:600}
 input.err{border-color:#C2413B!important;background:#fff}
 .err-msg{margin:10px 0 0;font-size:13.5px;font-weight:500;color:#C2413B}
+.nota-detalle{margin-top:18px;background:var(--cream);border-radius:14px;padding:14px 18px;display:grid;gap:4px}
+.nota-detalle b{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14.5px}
+.nota-detalle span{font-size:13.5px;color:var(--ink2);line-height:1.5}

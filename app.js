@@ -15,6 +15,7 @@ const T={ /* [regalo, para mí] */
  notasHelp:['Si está pasando por un momento especial, algo que le esté pasando, o cualquier detalle suelto que ayude.','Si estás pasando por un momento especial, algo que te esté pasando, o cualquier detalle suelto que ayude.'],
  idiomaLbl:['¿En qué idioma prefiere leer?','¿En qué idioma prefieres leer?'],
  colorH:['¿Cuál es su color favorito?','¿Cuál es tu color favorito?'],
+ detalle:['Cada envoltura y sus goodies son únicos, pero todas las citas incluyen la misma cantidad de detalles, elegidos especialmente para quien la recibe.','Cada envoltura y sus goodies son únicos, pero todas las citas incluyen la misma cantidad de detalles, elegidos especialmente para ti.'],
  entregaHelp:['Selecciona cómo quieres enviar tu pedido.','Selecciona cómo quieres recibir tu pedido.'],
  fin:['Con esta información buscamos algo especialmente para quien la recibe, no al azar. Envíanos la ficha por WhatsApp para completar la compra.','Con esta información buscamos algo especialmente para ti, no al azar. Envíanos la ficha por WhatsApp para completar la compra.']
 };
