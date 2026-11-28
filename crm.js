@@ -186,6 +186,7 @@ $('#btnImp').addEventListener('click', () => {
   if (d['idioma']) { const n = norm(d['idioma']); $('#dIdioma').value = n.includes('cualquiera') ? 'cualquiera' : n.includes('ingles') ? 'en' : n.includes('espanol') ? 'es' : ''; }
   if (d['whatsapp']) { $('#dTelefono').value = d['whatsapp']; syncWa(); }
   if (d['quien recibe']) $('#dNombrePara').value = d['quien recibe'];
+  if (d['persona que recibe']) $('#dNombrePara').value = d['persona que recibe'];
   if (d['tel. de quien recibe']) $('#dTelRecibe').value = d['tel. de quien recibe'];
   if (d['direccion completa']) $('#dDireccion').value = d['direccion completa'];
   if (d['direccion']) $('#dDireccion').value = d['direccion'];

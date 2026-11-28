@@ -147,9 +147,12 @@
         <input type="text" id="direccion" maxlength="300" placeholder="Colonia, calle, casa, municipio y depto."></div>
       <div id="wrapRecibe">
         <div class="row2">
-          <div><label class="f" for="nombrePara">¿Quién recibe?</label><input type="text" id="nombrePara" maxlength="80" placeholder="Nombre de quien recibe"></div>
-          <div><label class="f" for="telRecibe">Teléfono de quien recibe</label><input type="tel" id="telRecibe" inputmode="tel" maxlength="20" placeholder="Ej: 7000 0000"></div>
+          <div><label class="f" for="nombrePara">Persona que recibe <span class="req" aria-hidden="true">*</span></label><input type="text" id="nombrePara" maxlength="80" required></div>
+          <div><label class="f" for="telRecibe">Teléfono de persona que recibe <span class="req" aria-hidden="true">*</span></label><input type="tel" id="telRecibe" inputmode="tel" maxlength="20" required></div>
         </div>
+        <div id="wrapDirRecibe"><label class="f" for="direccionRecibe">Dirección de entrega <span class="req" aria-hidden="true">*</span></label>
+          <input type="text" id="direccionRecibe" maxlength="300" required></div>
+        <p class="err-msg" id="errRecibe" role="alert" hidden>Completa los datos de la persona que recibe para seguir.</p>
       </div>
       <div class="nav"><button class="ghost" data-back>Atrás</button><button class="btn" data-next>Siguiente</button></div>
     </div>

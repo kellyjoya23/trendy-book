@@ -35,6 +35,11 @@ $('#colores').innerHTML=COLORES.map(([n,h])=>`<button class="sw${h?'':' sorpresa
 $$('#colores [style-bg]').forEach(i=>i.style.background=i.getAttribute('style-bg'));
 
 let cur=0;const LAST=10;
+/* Dirección: para regalo va con los datos de quien recibe (obligatoria salvo punto fijo); para mí, solo con domicilio o envío */
+const syncDir=()=>{const mi=S.para==='mi',casa=['domicilio','envio'].includes(S.entrega);
+  $('#wrapDir').hidden=!(mi&&casa);$('#wrapDirRecibe').hidden=S.entrega==='punto'};
+const faltanRecibe=()=>{if(S.para==='mi')return [];const ids=['nombrePara','telRecibe'];if(S.entrega!=='punto')ids.push('direccionRecibe');
+  return ids.filter(id=>!$('#'+id).value.trim())};
 /* paso -> [fase, texto de avance] */
 const FASE=n=>n<=6?[1,`Pregunta ${n} de 6`]:n===7?[2,'Preparamos tu cita']:[3,`Coordinamos la entrega · ${n-7} de 2`];
 const show=n=>{
@@ -52,12 +57,14 @@ const show=n=>{
 const applyT=()=>{const i=S.para==='mi'?1:0;
   $$('[data-t]').forEach(el=>{const k=el.dataset.t;if(T[k])el.textContent=T[k][i]});
   ['avido','ocasional','casinolee','retomando'].forEach((k,j)=>{const b=document.querySelector(`[data-t="lee${j+1}"]`);if(b)b.textContent=LEE[k][i]});
-  $('#wrapRecibe').hidden=S.para==='mi';
+  $('#wrapRecibe').hidden=S.para==='mi';syncDir();
 };
 
 document.addEventListener('click',e=>{
   const go=e.target.closest('[data-go]'); if(go)return show(+go.dataset.go);
-  if(e.target.closest('[data-next]')&&!e.target.closest('[disabled]'))return show(Math.min(cur+1,LAST));
+  if(e.target.closest('[data-next]')&&!e.target.closest('[disabled]')){
+    if(cur===8){const f=faltanRecibe();$$('#wrapRecibe input').forEach(i=>i.classList.toggle('err',f.includes(i.id)));$('#errRecibe').hidden=!f.length;if(f.length){$('#'+f[0]).focus();return}}
+    return show(Math.min(cur+1,LAST));}
   if(e.target.closest('[data-back]'))return show(Math.max(cur-1,0));
   const b=e.target.closest('.opt,.chip,.sw'); if(!b)return;
   const single=b.parentElement.dataset.single, multi=b.parentElement.dataset.multi, v=b.dataset.v;
@@ -65,7 +72,7 @@ document.addEventListener('click',e=>{
     S[single]=S[single]===v&&single!=='para'?'':v;
     $$(`[data-single="${single}"] > [data-v]`).forEach(c=>c.setAttribute('aria-pressed',c.dataset.v===S[single]));
     if(single==='para'){$('#nextPara').disabled=false;applyT();}
-    if(single==='entrega'){$('#wrapPunto').hidden=S.entrega!=='punto';$('#wrapDir').hidden=!['domicilio','envio'].includes(S.entrega);}
+    if(single==='entrega'){$('#wrapPunto').hidden=S.entrega!=='punto';syncDir();}
   }else if(multi){
     const set=S[multi];
     if(set.has(v))set.delete(v);else{
@@ -76,6 +83,7 @@ document.addEventListener('click',e=>{
     [...b.parentElement.children].forEach(c=>c.setAttribute('aria-pressed',set.has(c.dataset.v)));
   }
 });
+$('#wrapRecibe').addEventListener('input',e=>{if(e.target.value.trim())e.target.classList.remove('err');if(!$$('#wrapRecibe input.err').length)$('#errRecibe').hidden=true});
 /* Fecha: mínimo 48 h */
 const abrirFecha=()=>{const f=$('#fecha');try{f.showPicker()}catch(_){f.focus();f.click()}};
 $('#btnFecha').addEventListener('click',abrirFecha);
@@ -84,6 +92,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('in
 
 const lbl=(arr,set)=>arr.filter(([v])=>set.has(v)).map(([,l])=>l).join(', ');
 const fechaTxt=()=>{const f=$('#fecha').value;if(!f)return '';const d=new Date(f+'T12:00:00');return d.toLocaleDateString('es-SV',{weekday:'long',day:'numeric',month:'long'})};
+const dirFinal=()=>{const v=id=>$('#'+id).value.trim();if(S.para==='mi')return ['domicilio','envio'].includes(S.entrega)?v('direccion'):'';return S.entrega==='punto'?'':v('direccionRecibe')};
 const ficha=()=>{
   const mi=S.para==='mi', v=id=>$('#'+id).value.trim();
   const ev=[lbl(EVITAR,S.evitar),v('evitarOtro')].filter(Boolean).join(', ');
@@ -104,8 +113,8 @@ const ficha=()=>{
     ['3 · Entrega',limpia([
       ['Entrega',ENTREGA[S.entrega]||''],
       ['Punto',S.entrega==='punto'?S.punto:''],
-      ['Dirección completa',['domicilio','envio'].includes(S.entrega)?v('direccion'):''],
-      ['Quién recibe',mi?'':v('nombrePara')],
+      ['Dirección',dirFinal()],
+      ['Persona que recibe',mi?'':v('nombrePara')],
       ['Tel. de quien recibe',mi?'':v('telRecibe')],
       ['Pago',PAGO[S.pago]||''],
       ['De',v('nombre')],
@@ -123,7 +132,7 @@ const registro=()=>{const v=id=>$('#'+id).value.trim()||null;return{
   fecha_deseada:v('fecha'), lo_antes_posible:false,
   dedicatoria:null, telefono_recibe:S.para==='mi'?null:v('telRecibe'),
   entrega:S.entrega||null, punto:S.entrega==='punto'?(S.punto||null):null,
-  direccion:['domicilio','envio'].includes(S.entrega)?v('direccion'):null,
+  direccion:dirFinal()||null,
   pago:S.pago||null, telefono:v('telefono'), idioma:S.idioma||null, color:S.color||null}};
 const guardar=()=>{
   if(!CFG.supabaseUrl||!CFG.supabaseAnonKey)return;
