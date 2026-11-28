@@ -143,8 +143,9 @@
           <button class="chip" data-v="Metrocentro Sonsonate" aria-pressed="false">Metrocentro Sonsonate</button>
           <button class="chip" data-v="CC El Encuentro Sonsonate" aria-pressed="false">CC El Encuentro Sonsonate</button>
         </div></div>
-      <div id="wrapDir" hidden><label class="f" for="direccion">Dirección completa</label>
-        <input type="text" id="direccion" maxlength="300" placeholder="Colonia, calle, casa, municipio y depto."></div>
+      <div id="wrapDir" hidden><label class="f" for="direccion">Dirección de entrega <span class="req" aria-hidden="true">*</span></label>
+        <input type="text" id="direccion" maxlength="300" required>
+        <p class="err-msg" id="errDir" role="alert" hidden>Completa la dirección de entrega para seguir.</p></div>
       <div id="wrapRecibe">
         <div class="row2">
           <div><label class="f" for="nombrePara">Persona que recibe <span class="req" aria-hidden="true">*</span></label><input type="text" id="nombrePara" maxlength="80" required></div>

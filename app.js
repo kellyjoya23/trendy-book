@@ -37,8 +37,8 @@ $$('#colores [style-bg]').forEach(i=>i.style.background=i.getAttribute('style-bg
 let cur=0;const LAST=10;
 /* Dirección: para regalo va con los datos de quien recibe (obligatoria salvo punto fijo); para mí, solo con domicilio o envío */
 const syncDir=()=>{const mi=S.para==='mi',casa=['domicilio','envio'].includes(S.entrega);
-  $('#wrapDir').hidden=!(mi&&casa);$('#wrapDirRecibe').hidden=S.entrega==='punto'};
-const faltanRecibe=()=>{if(S.para==='mi')return [];const ids=['nombrePara','telRecibe'];if(S.entrega!=='punto')ids.push('direccionRecibe');
+  $('#wrapDir').hidden=!(mi&&S.entrega!=='punto');$('#wrapDirRecibe').hidden=S.entrega==='punto'};
+const faltanRecibe=()=>{if(S.para==='mi')return S.entrega!=='punto'&&!$('#direccion').value.trim()?['direccion']:[];const ids=['nombrePara','telRecibe'];if(S.entrega!=='punto')ids.push('direccionRecibe');
   return ids.filter(id=>!$('#'+id).value.trim())};
 /* paso -> [fase, texto de avance] */
 const FASE=n=>n<=6?[1,`Pregunta ${n} de 6`]:n===7?[2,'Preparamos tu cita']:[3,`Coordinamos la entrega · ${n-7} de 2`];
@@ -63,7 +63,7 @@ const applyT=()=>{const i=S.para==='mi'?1:0;
 document.addEventListener('click',e=>{
   const go=e.target.closest('[data-go]'); if(go)return show(+go.dataset.go);
   if(e.target.closest('[data-next]')&&!e.target.closest('[disabled]')){
-    if(cur===8){const f=faltanRecibe();$$('#wrapRecibe input').forEach(i=>i.classList.toggle('err',f.includes(i.id)));$('#errRecibe').hidden=!f.length;if(f.length){$('#'+f[0]).focus();return}}
+    if(cur===8){const f=faltanRecibe(),mi=S.para==='mi';$$('#wrapRecibe input,#direccion').forEach(i=>i.classList.toggle('err',f.includes(i.id)));$('#errRecibe').hidden=mi||!f.length;$('#errDir').hidden=!mi||!f.length;if(f.length){$('#'+f[0]).focus();return}}
     return show(Math.min(cur+1,LAST));}
   if(e.target.closest('[data-back]'))return show(Math.max(cur-1,0));
   const b=e.target.closest('.opt,.chip,.sw'); if(!b)return;
@@ -83,6 +83,7 @@ document.addEventListener('click',e=>{
     [...b.parentElement.children].forEach(c=>c.setAttribute('aria-pressed',set.has(c.dataset.v)));
   }
 });
+$('#direccion').addEventListener('input',e=>{if(e.target.value.trim()){e.target.classList.remove('err');$('#errDir').hidden=true}});
 $('#wrapRecibe').addEventListener('input',e=>{if(e.target.value.trim())e.target.classList.remove('err');if(!$$('#wrapRecibe input.err').length)$('#errRecibe').hidden=true});
 /* Fecha: mínimo 48 h */
 const abrirFecha=()=>{const f=$('#fecha');try{f.showPicker()}catch(_){f.focus();f.click()}};
@@ -92,7 +93,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('in
 
 const lbl=(arr,set)=>arr.filter(([v])=>set.has(v)).map(([,l])=>l).join(', ');
 const fechaTxt=()=>{const f=$('#fecha').value;if(!f)return '';const d=new Date(f+'T12:00:00');return d.toLocaleDateString('es-SV',{weekday:'long',day:'numeric',month:'long'})};
-const dirFinal=()=>{const v=id=>$('#'+id).value.trim();if(S.para==='mi')return ['domicilio','envio'].includes(S.entrega)?v('direccion'):'';return S.entrega==='punto'?'':v('direccionRecibe')};
+const dirFinal=()=>{const v=id=>$('#'+id).value.trim();if(S.para==='mi')return S.entrega==='punto'?'':v('direccion');return S.entrega==='punto'?'':v('direccionRecibe')};
 const ficha=()=>{
   const mi=S.para==='mi', v=id=>$('#'+id).value.trim();
   const ev=[lbl(EVITAR,S.evitar),v('evitarOtro')].filter(Boolean).join(', ');
